@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Shadow - Ihr A.I Assistant</title>
+  <link rel="icon" href="data:;base64,=" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1528 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: linear-gradient(135deg, rgba(15, 25, 40, 0.8) 0%, rgba(25, 35, 60, 0.8) 100%);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(139, 69, 19, 0.3);
+      padding: 40px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid rgba(139, 69, 19, 0.4);
+      padding-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 3em;
+      background: linear-gradient(135deg, #d4af37 0%, #f0e68c 50%, #daa520 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .header p {
+      color: #a0a0a0;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    #log {
+      min-height: 300px;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(10, 10, 20, 0.3) 100%);
+      border-radius: 12px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.8;
+      font-size: 0.95em;
+      border: 1px solid rgba(139, 69, 19, 0.2);
+      margin-bottom: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139, 69, 19, 0.5) rgba(139, 69, 19, 0.2);
+    }
+
+    #log::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #log::-webkit-scrollbar-track {
+      background: rgba(139, 69, 19, 0.2);
+      border-radius: 10px;
+    }
+
+    #log::-webkit-scrollbar-thumb {
+      background: rgba(139, 69, 19, 0.5);
+      border-radius: 10px;
+    }
+
+    .input-section {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      flex: 1 1 320px;
+      min-width: 220px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .input-group button,
+    .control-buttons button {
+      flex: 0 0 auto;
+      min-width: 100px;
+    }
+
+    .input-group input {
+      min-width: 180px;
+      flex: 1 1 auto;
+    }
+
+    #userInput {
+      flex: 1;
+      padding: 16px;
+      font-size: 1rem;
+      border: 2px solid rgba(139, 69, 19, 0.4);
+      border-radius: 10px;
+      background: rgba(30, 30, 50, 0.8);
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    #userInput:focus {
+      outline: none;
+      border-color: #d4af37;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+      background: rgba(30, 30, 50, 0.95);
+    }
+
+    #userInput::placeholder {
+      color: #707070;
+    }
+
+    button {
+      padding: 16px 24px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #d4af37 0%, #f0e68c 100%);
+      color: #000;
+      min-width: 100px;
+      box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-send:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+    }
+
+    .btn-voice {
+      background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+      color: #fff;
+      min-width: 100px;
+      box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
+    }
+
+    .btn-voice:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 69, 19, 0.5);
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%);
+      color: #fff;
+      min-width: 100px;
+      box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+    }
+
+    .btn-stop:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(211, 47, 47, 0.5);
+    }
+
+    .btn-tts {
+      background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+      color: #fff;
+      min-width: 100px;
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .btn-tts:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(76, 175, 80, 0.5);
+    }
+
+    .btn-tts.disabled {
+      background: linear-gradient(135deg, #9e9e9e 0%, #bdbdbd 100%);
+      box-shadow: 0 5px 15px rgba(158, 158, 158, 0.3);
+    }
+
+    .voice-select {
+      margin-left: 12px;
+      padding: 8px 12px;
+      border: 2px solid rgba(139, 69, 19, 0.4);
+      border-radius: 8px;
+      background: rgba(30, 30, 50, 0.8);
+      color: #fff;
+      font-size: 0.9rem;
+      min-width: 150px;
+    }
+
+    .voice-select:focus {
+      outline: none;
+      border-color: #d4af37;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    }
+
+    .status {
+      text-align: center;
+      color: #a0a0a0;
+      font-size: 0.85em;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(139, 69, 19, 0.2);
+    }
+
+    .listening {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>S.H.A.D.O.W</h1>
+      <p>Imperiale KI-Assistentin - Bereit zu dienen</p>
+    </div>
+
+    <div id="log">Shadow: Guten Tag, mein Herr Sundri! Ich bin Shadow, ihr persönlicher  A.I Assistent, erschaffen von  Meister Sundri. Wie kann ich ihnen heute die königliche Ehre erweisen?</div>
+
+    <div class="input-section">
+      <div class="input-group">
+        <input id="userInput" type="text" placeholder="Befehle erteilen, mein Herr..." />
+        <button class="btn-send" onclick="sendMessage()">Absenden</button>
+      </div>
+      <div class="control-buttons">
+        <button class="btn-voice" onclick="startVoiceInput()">🎤</button>
+        <button class="btn-stop" onclick="stopAudio()" title="Audio stoppen">⏹️ Stop</button>
+        <button class="btn-tts" id="ttsBtn" onclick="toggleTTS()" title="Sprache ein/aus">🔊 An</button>
+        <select class="voice-select" id="voiceSelect" title="Stimme auswählen">
+          <option value="">Standardstimme</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="status">
+      <p>Project S.H.A.D.O.W by Rishi Sundri- All Rights Reserved</p>
+    </div>
+  </div>
+
+  <script>
+    // API Keys are stored outside the code in browser localStorage, not hardcoded here.
+let groqApiKey = null;
+let elevenlabsApiKey = null;
+const USE_ELEVENLABS = false; // Browser-TTS bevorzugen. Setze auf true, wenn ElevenLabs gewünscht ist.
+let useElevenLabs = USE_ELEVENLABS;
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = "de-DE";
+let isListening = false;
+const log = document.getElementById("log");
+const input = document.getElementById("userInput");
+let chatMemory = [];
+
+// ===== MEMORY SYSTEM =====
+const STORAGE_KEYS = {
+    CHAT_HISTORY: "shadow_chat_history",
+    USER_SETTINGS: "shadow_user_settings",
+    LAST_SESSION: "shadow_last_session",
+    GROQ_API_KEY: "shadow_groq_api_key",
+    ELEVENLABS_API_KEY: "shadow_elevenlabs_api_key"
+};
+
+// Load settings on startup
+let userSettings = {
+    language: "de-DE",
+    enableTTS: true,
+    theme: "dark",
+    maxMemorySize: 100,
+    maxLogSize: 20  // Neue Einstellung: Maximale Anzahl von Nachrichten im Log
+};
+
+let currentAudio = null; // For audio control
+let selectedVoice = null; // For browser TTS voice selection
+let lastAIResponse = null; // Store last AI response to save later
+let importantMessages = []; // Only stored when explicitly marked
+
+function loadSettings() {
+    const saved = localStorage.getItem(STORAGE_KEYS.USER_SETTINGS);
+    if (saved) {
+        userSettings = { ...userSettings, ...JSON.parse(saved) };
+    }
+}
+
+function saveSettings() {
+    localStorage.setItem(STORAGE_KEYS.USER_SETTINGS, JSON.stringify(userSettings));
+    updateTTSButton();
+}
+
+function saveMessage(sender, text) {
+    const message = {
+        sender,
+        text,
+        timestamp: new Date().toISOString()
+    };
+    chatMemory.push(message);
+    
+    // Keep memory within limits
+    if (chatMemory.length > userSettings.maxMemorySize) {
+        chatMemory.shift();
+    }
+    
+    // Save to localStorage (always save full history)
+    localStorage.setItem(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatMemory));
+    return message;
+}
+
+function saveImportantMessage(sender, text) {
+    const message = {
+        sender,
+        text,
+        timestamp: new Date().toISOString()
+    };
+    importantMessages.push(message);
+    // Keep limit
+    if (importantMessages.length > 50) {
+        importantMessages.shift();
+    }
+    return message;
+}
+
+function loadChatHistory() {
+    const saved = localStorage.getItem(STORAGE_KEYS.CHAT_HISTORY);
+    if (saved) {
+        chatMemory = JSON.parse(saved);
+        // Restore only the last maxLogSize messages to log
+        const messagesToShow = chatMemory.slice(-userSettings.maxLogSize);
+        messagesToShow.forEach(msg => {
+            const msgElement = document.createElement("div");
+            const time = new Date(msg.timestamp).toLocaleTimeString("de-DE");
+            msgElement.textContent = `[${time}] ${msg.sender}: ${msg.text}`;
+            log.appendChild(msgElement);
+        });
+        log.scrollTop = log.scrollHeight;
+    }
+}
+
+function clearChatHistory() {
+    chatMemory = [];
+    lastAIResponse = null;
+    importantMessages = [];
+    log.innerHTML = 'Shadow: Guten Tag, mein Herr! Ich bin Shadow, dein persönlicher imperischer Assistent, erschaffen von Rishi Sundri. Wie kann ich dir heute königliche Ehre erweisen?';
+    localStorage.removeItem(STORAGE_KEYS.CHAT_HISTORY);
+}
+
+function getMemoryStats() {
+    return {
+        messages: chatMemory.length,
+        maxMessages: userSettings.maxMemorySize,
+        storageUsed: new Blob([localStorage.getItem(STORAGE_KEYS.CHAT_HISTORY) || ""]).size + " bytes"
+    };
+}
+
+// Initialize on page load
+window.addEventListener("DOMContentLoaded", () => {
+    loadSettings();
+    initApiKeys();
+    loadChatHistory();
+    updateTTSButton();
+    loadVoices();
+    
+    // Load voices when they become available
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    
+    // Voice select change handler
+    document.getElementById("voiceSelect").addEventListener("change", (e) => {
+        const voices = speechSynthesis.getVoices();
+        selectedVoice = voices.find(v => v.name === e.target.value) || null;
+    });
+});
+
+function initApiKeys() {
+    groqApiKey = getStoredKey(STORAGE_KEYS.GROQ_API_KEY, "Bitte deinen GROQ API-Schlüssel eingeben:");
+    elevenlabsApiKey = getStoredKey(STORAGE_KEYS.ELEVENLABS_API_KEY, "Bitte deinen ElevenLabs API-Schlüssel eingeben (oder leer lassen für Browser-TTS):");
+}
+
+function loadVoices() {
+    const voices = speechSynthesis.getVoices();
+    const voiceSelect = document.getElementById("voiceSelect");
+    voiceSelect.innerHTML = '<option value="">Standardstimme</option>';
+    
+    voices.forEach(voice => {
+        if (voice.lang.startsWith('de')) { // Only German voices
+            const option = document.createElement("option");
+            option.value = voice.name;
+            option.textContent = `${voice.name} (${voice.lang})`;
+            voiceSelect.appendChild(option);
+        }
+    });
+    
+    // Set default to first German voice if available
+    if (voices.length > 0) {
+        const germanVoices = voices.filter(v => v.lang.startsWith('de'));
+        if (germanVoices.length > 0) {
+            selectedVoice = germanVoices[0];
+            voiceSelect.value = germanVoices[0].name;
+        }
+    }
+}
+
+function getStoredKey(storageKey, promptText) {
+    let key = localStorage.getItem(storageKey);
+    if (!key) {
+        key = prompt(promptText);
+        if (key) {
+            key = key.trim();
+            if (key.length > 0) {
+                localStorage.setItem(storageKey, key);
+            } else {
+                key = null;
+            }
+        }
+    }
+    return key;
+}
+
+// ===== AUDIO CONTROL FUNCTIONS =====
+function stopAudio() {
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+        appendMessage("Shadow", "Verstanden, mein Herr. Ich halte inne.");
+    }
+    window.speechSynthesis.cancel();
+}
+
+function toggleTTS() {
+    userSettings.enableTTS = !userSettings.enableTTS;
+    saveSettings();
+    const status = userSettings.enableTTS ? "✓ Aktiviert" : "✗ Deaktiviert";
+    appendMessage("Shadow", `Sprachausgabe ${status}.`);
+}
+
+function updateTTSButton() {
+    const btn = document.getElementById("ttsBtn");
+    if (btn) {
+        btn.textContent = userSettings.enableTTS ? "🔊 An" : "🔇 Aus";
+        btn.classList.toggle("disabled", !userSettings.enableTTS);
+    }
+}
+
+// Event Listeners
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter") sendMessage();
+});
+
+function startVoiceInput() {
+    if (isListening) {
+        recognition.stop();
+        isListening = false;
+        return;
+    }
+    isListening = true;
+    recognition.start();
+}
+
+recognition.onstart = () => { appendMessage("Shadow", "Ich höre zu, mein Herr..."); };
+recognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+    }
+    input.value = transcript;
+    sendMessage(); // Automatically send when voice finishes
+};
+recognition.onerror = (event) => { appendMessage("Shadow", `Spracherkennung Fehler: ${event.error}`); };
+recognition.onend = () => { isListening = false; };
+
+// --- NEW: Missing sendMessage Function ---
+async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Check if user wants to save the last response
+    const isSaveCommand = text.toLowerCase().includes("speichern") || 
+                         text.toLowerCase().includes("merken") ||
+                         text.toLowerCase().includes("wichtig");
+    
+    if (isSaveCommand) {
+        appendMessage("Du", text);
+        input.value = "";
+        
+        if (lastAIResponse) {
+            // Save the last AI response
+            saveImportantMessage("Shadow", lastAIResponse.text);
+            
+            // Highlight the saved message in the log
+            const messages = log.querySelectorAll("div");
+            for (let i = messages.length - 1; i >= 0; i--) {
+                if (messages[i].textContent.includes(lastAIResponse.text)) {
+                    messages[i].style.backgroundColor = "rgba(76, 175, 80, 0.2)";
+                    messages[i].style.borderLeft = "3px solid #4CAF50";
+                    messages[i].style.paddingLeft = "10px";
+                    break;
+                }
+            }
+            
+            appendMessage("Shadow", "✓ Die Antwort wurde gespeichert, mein Herr.");
+            lastAIResponse = null;
+        } else {
+            appendMessage("Shadow", "Ich habe keine letzte Antwort zum Speichern, mein Herr.");
+        }
+        return;
+    }
+
+    appendMessage("Du", text);
+    input.value = "";
+
+    // 1. Check for local commands first
+    const commandResponse = handleCommand(text);
+    if (commandResponse) {
+        appendMessage("Shadow", commandResponse);
+        lastAIResponse = { text: commandResponse };
+        speak(commandResponse);
+        return;
+    }
+
+    // 2. If no command, ask Groq AI with context
+    try {
+        // Build message history for context
+        const recentMessages = chatMemory.slice(-8).map(msg => ({
+            role: msg.sender === "Du" ? "user" : "assistant",
+            content: msg.text
+        }));
+
+        const systemPrompt = "Du bist Shadow, ein imperischer KI-Assistent. Du wurdest von Rishi Sundri erschaffen und dienst deinem König, Meister oder Herr. " +
+                           "Sprich den Benutzer immer königlich oder edel an (z.B. Meister, König, Herr, Gebieter, Majestät) und antworte in Deutsch. " +
+                           "Beziehe dich auf vorherige Nachrichten, um Kontext zu verstehen. " +
+                           "Z.B. wenn gefragt nach '1 plus 1' antworte mit '2', dann wenn gefragt 'füge 1 hinzu' antworte mit '3'.";
+
+        if (!groqApiKey) {
+            appendMessage("Shadow", "Ich kann momentan nicht antworten, weil der GROQ API-Schlüssel fehlt. Bitte lade die Seite neu und gib den Schlüssel einmalig ein.");
+            return;
+        }
+
+        const response = await fetch(GROQ_ENDPOINT, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${groqApiKey}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                model: "llama-3.3-70b-versatile",
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    ...recentMessages
+                ]
+            })
+        });
+
+        const data = await response.json();
+        const aiText = data.choices[0].message.content;
+        
+        appendMessage("Shadow", aiText);
+        lastAIResponse = { text: aiText }; // Store for later saving
+        speak(aiText);
+    } catch (error) {
+        appendMessage("Shadow", "Fehler bei der Verbindung zur KI.");
+        console.error(error);
+    }
+}
+
+function speak(text) {
+    if (!userSettings.enableTTS) return;
+    if (useElevenLabs && elevenlabsApiKey) {
+        speakWithElevenLabs(text, elevenlabsApiKey);
+    } else {
+        speakWithBrowser(text);
+    }
+}
+
+function speakWithBrowser(text) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "de-DE";
+    if (selectedVoice) {
+        utterance.voice = selectedVoice;
+    }
+    window.speechSynthesis.speak(utterance);
+}
+
+async function speakWithElevenLabs(text, apiKey) {
+    try {
+        const voiceId = "EXAVITQu4vr4xnSDxMaL";
+        const response = await fetch("http://localhost:3000/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ apiKey, text, voiceId })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text().catch(() => "");
+            console.error("ElevenLabs TTS server returned", response.status, errorText);
+            if (response.status === 401) {
+                useElevenLabs = false;
+                appendMessage("Shadow", "⚠️ ElevenLabs-TTS ist deaktiviert, da der Server 401 oder zu wenig Credits zurückmeldet. Ich nutze jetzt die Browser-Sprachausgabe.");
+            }
+            throw new Error(`TTS Failed ${response.status}`);
+        }
+
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        currentAudio = new Audio(audioUrl);
+        
+        // Clean up memory after playing
+        currentAudio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+            currentAudio = null;
+        };
+        currentAudio.play();
+    } catch (error) {
+        console.error("ElevenLabs error, falling back to browser:", error);
+        speakWithBrowser(text);
+    }
+}
+
+function appendMessage(sender, text) {
+    const savedMsg = saveMessage(sender, text);
+    const msg = document.createElement("div");
+    const time = new Date(savedMsg.timestamp).toLocaleTimeString("de-DE");
+    msg.textContent = `[${time}] ${sender}: ${text}`;
+    log.appendChild(msg);
+    
+    // Begrenze das Log auf maxLogSize Nachrichten
+    while (log.children.length > userSettings.maxLogSize) {
+        log.removeChild(log.firstChild);
+    }
+    
+    log.scrollTop = log.scrollHeight;
+}
+
+// --- FIXED: Completed handleCommand Function ---
+function handleCommand(text) {
+    const normalized = text.toLowerCase();
+
+    if (normalized.includes("youtube")) {
+        window.open("https://www.youtube.com", "_blank");
+        return "Zu Befehl, mein Herr. YouTube wird geöffnet.";
+    }
+    if (normalized.includes("google")) {
+        window.open("https://www.google.com", "_blank");
+        return "Natürlich, mein Herr. Google wird geöffnet.";
+    }
+    if (normalized.includes("rechner")) {
+        // Note: Browsers cannot open local apps like 'Calc' for security reasons.
+        return "Ich kann den lokalen Rechner nicht direkt öffnen, aber ich kann für Sie rechnen!";
+    }
+    
+    // Memory Commands
+    if (normalized.includes("speicher zeigen") || normalized.includes("gedächtnis zeigen")) {
+        const stats = getMemoryStats();
+        return `📊 Mein Gedächtnis:\n- Gespeicherte Nachrichten: ${stats.messages}/${stats.maxMessages}\n- Speicherung: ${stats.storageUsed}\nMein Gedächtnis ist bereit zu dienen, mein Herr!`;
+    }
+    if (normalized.includes("chat leeren") || normalized.includes("chat löschen") || normalized.includes("chat neu starten") || normalized.includes("neustart") || normalized.includes("neu anfangen") || normalized.includes("reset")) {
+        clearChatHistory();
+        return "✓ Chat wurde geleert, mein Herr. Ich beginne von vorne und warte auf eure königlichen Befehle.";
+    }
+    if (normalized.includes("speicher löschen") || normalized.includes("gedächtnis löschen")) {
+        clearChatHistory();
+        importantMessages = [];
+        return "✓ Mein Gedächtnis wurde gelöscht. Ich beginne mit reiner Seite, mein Herr.";
+    }
+    if (normalized.includes("speicher status") || normalized.includes("gedächtnis status")) {
+        const stats = getMemoryStats();
+        return `Status: ${stats.messages} Nachrichten gespeichert. Alles funktioniert einwandfrei!`;
+    }
+    
+    // Show important/saved messages
+    if (normalized.includes("wichtige") || normalized.includes("gespeicherte") || normalized.includes("merke")) {
+        if (importantMessages.length === 0) {
+            return "Ich habe noch keine wichtigen Nachrichten gespeichert, mein Herr.";
+        }
+        let result = "📌 Wichtige gespeicherte Nachrichten:\n\n";
+        importantMessages.forEach((msg, idx) => {
+            const time = new Date(msg.timestamp).toLocaleTimeString("de-DE");
+            result += `${idx + 1}. [${time}] ${msg.sender}: ${msg.text}\n`;
+        });
+        return result;
+    }
+    
+    return null; // No local command found
+}
+  </script>
+</body>
+</html>
+
